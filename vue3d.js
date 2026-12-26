@@ -1,0 +1,72 @@
+// Vue 3D du procédé : mêmes cotes que le synoptique 2D, 100 px = 1 unité.
+import {studio,THREE,toile,brosse,beton,sombre} from './studio3d.js';
+import {G,lip} from './procede.js';
+const X=x=>(x-480)/100, Y=y=>(808-y)/100, P=(x,y,z=0)=>new THREE.Vector3(X(x),Y(y),z), V=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+export function creer(hote,pro,teinte,decor){
+  const st=studio(hote,{decor,min:3,max:26,sol:true,lum:[-5,11,8],vues:{'Ensemble':{pos:[4.8,6.6,14.6],cible:[.15,3.5,0]},'Bascule a b z':{pos:[-.4,6.4,6.2],cible:[-2.15,5.05,0]},'Tapis et capteur d':{pos:[3.4,6.2,6.6],cible:[1.6,4.6,0]},'Malaxeur':{pos:[3.2,4.2,8.6],cible:[.6,2.1,0]}}});
+  const {scene,M,boite,cyl,mk,voyant,etiq}=st;
+  const inox=M(0xcfd4d5,{metalness:.95,roughness:.45,roughnessMap:brosse(2,2)}),fonce=M(0x3f484d,{metalness:.35,roughness:.5}),peint=M(0x2f5f86,{roughness:.42,metalness:.1}),noir=M(0x1e2123,{roughness:.55}),caout=M(0x232628,{roughness:.88}),laiton=M(0xc99a3f,{metalness:.95,roughness:.28}),jaune=M(0xf1c40f,{roughness:.42});
+  const verre=new THREE.MeshPhysicalMaterial({color:0xdce6e8,transparent:true,opacity:.24,roughness:.08,metalness:.1,clearcoat:1,side:THREE.DoubleSide,depthWrite:false});
+  const poudre=c=>{const t=toile(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const v=170+Math.random()*85|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);return M(c,{map:t,roughness:.95})};
+  const matA=poudre(0xd59a2e),matB=poudre(0x3f7fb0),matK=poudre(0xb5482f);
+  const barre=(a,b,r=.05,m=fonce,par=scene)=>{const d=b.clone().sub(a),o=mk(cyl(r,r,d.length(),14),m,a.clone().add(b).multiplyScalar(.5),par);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o};
+  const cable=(pts,c=0x1b1e20,r=.022,par=scene)=>mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'centripetal'),24,r,7),M(c,{roughness:.6}),null,par);
+  const dalle=mk(new THREE.PlaneGeometry(60,60),M(0xb4b4ad,{map:beton(),roughness:.92}));dalle.rotation.x=-Math.PI/2;
+  const org={},leds={};const organe=(k,g,p,par,c=0x59636a)=>{const o=mk(g,M(c,{metalness:.25,roughness:.42}),p,par);o.userData.base=new THREE.Color(c);org[k]=o;return o};
+  // moteur : carter à ailettes, capot, boîte à bornes
+  const moteur=(k,r,l,p,par=scene)=>{const g=new THREE.Group();g.position.copy(p);par.add(g);const c=organe(k,cyl(r,r,l,32),V(0,0,0),g,0x2f5f86);c.rotation.x=Math.PI/2;const n=18,ai=new THREE.InstancedMesh(boite(.018,r*.24,l*.86,.004),peint,n),q=new THREE.Object3D();for(let i=0;i<n;i++){const a=i/n*6.283;q.position.set(Math.sin(a)*(r+r*.08),Math.cos(a)*(r+r*.08),0);q.rotation.z=-a;q.updateMatrix();ai.setMatrixAt(i,q.matrix)}g.add(ai);const f=mk(cyl(r*1.02,r*1.02,l*.16,32),noir,V(0,0,l*.52),g);f.rotation.x=Math.PI/2;mk(boite(r*.9,r*.5,l*.4),noir,V(0,r*1.25,0),g);return g};
+  // Trémies A et B sur châssis
+  for(const [x,mat,k,n] of [[145,matA,'VA','A'],[335,matB,'VB','B']]){
+    mk(cyl(.88,.3,1.24,48,true),verre,P(x,110),scene,false);mk(cyl(.77,.29,1.08,40),mat,P(x,116));const j=mk(new THREE.TorusGeometry(.9,.05,12,56),inox,P(x,48));j.rotation.x=Math.PI/2;const c=mk(new THREE.TorusGeometry(.33,.05,10,36),inox,P(x,172));c.rotation.x=Math.PI/2;
+    organe(k,cyl(.19,.19,.26,28),P(x,190));for(const d of [177,203]){mk(cyl(.26,.26,.04,28),inox,P(x,d))}mk(cyl(.1,.1,.34,20),laiton,P(x,190,.32)).rotation.x=Math.PI/2;mk(boite(.24,.3,.24),noir,P(x,190,.58));leds[k]=voyant(P(x,184,.71),0x3dff6e,.035);cable([P(x,176,.58),P(x,150,.7),P(x+30,130,.2),P(x+40,120,-1.9)]);
+    etiq(n,P(x,28));etiq(k,P(x+52,190,.4),k)}
+  for(const x of [40,240,440]){barre(P(x,808,-2.1),P(x,48,-2.1),.07,peint);mk(boite(.4,.05,.4),fonce,P(x,805,-2.1))}barre(P(40,48,-2.1),P(440,48,-2.1),.07,peint);barre(P(40,215,-2.1),P(440,215,-2.1),.07,peint);
+  for(const x of [145,335])barre(P(x,48,-.88),P(x,48,-2.1),.05,peint);
+  // Bascule vitrée avec capteurs de niveau z (vide), a (dose A), b (dose A + B)
+  const bas=new THREE.Group();scene.add(bas);const H=.6,yF=297;mk(boite(3.04,.06,1.5,.02),inox,P(260,300),bas);for(const z of [-.75,.75])mk(new THREE.BoxGeometry(3.06,.74,.03),verre,P(260,263,z),bas,false);for(const x of [106,414])mk(boite(.05,.76,1.5,.01),inox,P(x,262),bas);for(const z of [-.76,.76])barre(P(106,225,z),P(414,225,z),.03,inox,bas);
+  const pA=mk(new THREE.BoxGeometry(2.96,1,1.42),matA,null,bas),pB=mk(new THREE.BoxGeometry(2.96,1,1.42),matB,null,bas);barre(P(215,303),P(215,325),.09,inox);barre(P(260,300,-.75),P(260,300,-2.1),.07,peint);barre(P(140,300,-.75),P(140,300,-2.1),.05,peint);barre(P(385,300,-.75),P(385,300,-2.1),.05,peint);
+  for(const [k,x,h] of [['z',150,.035],['a',235,H/2],['b',320,H]]){const y=yF-h*100,c=mk(cyl(.075,.075,.5,24),laiton,P(x,y,1));c.rotation.x=Math.PI/2;mk(cyl(.077,.077,.09,24),M(0x2458b8,{roughness:.3}),P(x,y,.74)).rotation.x=Math.PI/2;for(const z of [.8,.9]){mk(cyl(.115,.115,.05,6),inox,P(x,y,z)).rotation.x=Math.PI/2}
+    leds[k]=voyant(P(x,y-9,1.12),0xffb300,.045);mk(cyl(.05,.05,.1,16),noir,P(x,y,1.29)).rotation.x=Math.PI/2;cable([P(x,y,1.32),P(x,y,1.5),P(x+6,y+45,1.45),P(430,350,1.1),P(440,360,-1.9)]);const l=mk(new THREE.BoxGeometry(2.9,.012,.012),new THREE.MeshBasicMaterial({color:0xffb300}),P(260,y,.77),bas,false);l.visible=k!=='z';etiq(k,P(x,y+(k==='b'?-20:19),1.35),k)}
+  organe('VC',cyl(.17,.17,.24,28),P(360,318));for(const d of [306,331])mk(cyl(.24,.24,.04,28),inox,P(360,d));mk(cyl(.09,.09,.34,20),laiton,P(360,318,.3)).rotation.x=Math.PI/2;mk(boite(.22,.28,.22),noir,P(360,318,.54));leds.VC=voyant(P(360,312,.66),0x3dff6e,.035);etiq('VC',P(410,322,.4),'VC');etiq('Bascule',P(62,262));
+  const cad=mk(cyl(.44,.44,.12,56),inox,P(215,366,.1));cad.rotation.x=Math.PI/2;const fa=mk(new THREE.CircleGeometry(.4,56),M(0xffffff,{map:toile(256,256,(g)=>{g.fillStyle='#fbfbf6';g.fillRect(0,0,256,256);g.translate(128,128);g.strokeStyle='#1b1e1f';for(let i=0;i<=22;i++){g.save();g.rotate(i/22*215*Math.PI/180);g.lineWidth=i%11?2:5;g.beginPath();g.moveTo(0,-118);g.lineTo(0,i%11?-104:-96);g.stroke();g.restore()}g.fillStyle='#1b1e1f';g.font='700 34px sans-serif';g.textAlign='center';g.textBaseline='middle';for(const [n,a] of [['z',0],['a',100],['b',215]]){const r=a*Math.PI/180;g.fillText(n,Math.sin(r)*76,-Math.cos(r)*76)}}),roughness:.3}),P(215,366,.165));fa.castShadow=false;const aig=new THREE.Group();aig.position.copy(P(215,366,.19));scene.add(aig);mk(boite(.035,.34,.02,.005),M(0xc4161c),V(0,.13,0),aig);mk(cyl(.04,.04,.05,16),noir,V(),aig).rotation.x=Math.PI/2;
+  // Tapis : châssis, bande défilante, tambours, moteur, armement
+  const tBande=toile(256,64,(g,w,h)=>{g.fillStyle='#2a2e30';g.fillRect(0,0,w,h);g.fillStyle='#1b1e20';for(let i=0;i<8;i++)g.fillRect(i*32,0,3,h);for(let i=0;i<700;i++){g.fillStyle=`rgba(255,255,255,${Math.random()*.05})`;g.fillRect(Math.random()*w,Math.random()*h,2,1)}});tBande.wrapS=THREE.RepeatWrapping;tBande.repeat.set(3,1);
+  for(const z of [-.44,.44])mk(boite(3.5,.24,.05),peint,P(775,320,z));mk(new THREE.BoxGeometry(3.32,.04,.78),M(0xffffff,{map:tBande,roughness:.9}),P(775,301));mk(new THREE.BoxGeometry(3.32,.03,.78),caout,P(775,337));const tamb=[];
+  for(const x of [609,941]){const g=new THREE.Group();g.position.copy(P(x,319));scene.add(g);mk(cyl(.195,.195,.78,36),caout,null,g).rotation.x=Math.PI/2;for(const z of [-.4,.4]){const d=mk(cyl(.13,.13,.03,24),inox,V(0,0,z*1.2),g);d.rotation.x=Math.PI/2;mk(boite(.2,.035,.05,.005),fonce,V(0,0,z*1.23),g)}tamb.push(g)}
+  moteur('MT',.17,.55,P(609,319,-.82));etiq('MT',P(609,262,-.7),'MT');for(const z of [-.4,.4]){for(const x of [908,938]){barre(P(x,808,z),P(x,334,z),.045,peint);mk(boite(.24,.04,.24),fonce,P(x,806,z))}barre(P(908,520,z),P(800,334,z),.04,peint)}
+  const gl=mk(boite(1.3,.05,.7),inox,P(955,238));gl.rotation.z=.68;for(const z of [-.34,.34]){const q=mk(boite(1.3,.16,.03),inox,P(951,233,z));q.rotation.z=.68}
+  const gK=boite(.5,.27,.55,.035),br=Array.from({length:9},()=>mk(gK,matK));
+  for(const z of [-.66,.66]){mk(boite(.2,.24,.16),jaune,P(566,362,z));const o=mk(cyl(.06,.06,.03,20),M(0x5b0f12,{roughness:.08}),P(566,362,z-Math.sign(z)*.09));o.rotation.x=Math.PI/2;barre(P(566,362,z),P(604,334,Math.sign(z)*.44),.025,inox)}leds.d=voyant(P(566,346,.72),0xffb300,.045);const fais=mk(cyl(.01,.01,1.16,6),new THREE.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:.75}),P(566,362),scene,false);fais.rotation.x=Math.PI/2;etiq('d',P(566,378,1.05),'d');cable([P(566,374,.7),P(585,400,.75),P(640,370,.6),P(900,380,.5)]);
+  // Malaxeur pivotant
+  const piv=new THREE.Group();piv.position.copy(P(G.px,G.py));scene.add(piv);const L=(x,y,z=0)=>V((x-G.px)/100,(G.py-y)/100,z);
+  mk(cyl(1.8,.8,1.5,72,true),verre,L(480,515),piv,false);const jb=mk(new THREE.TorusGeometry(1.82,.065,14,84),inox,L(480,440),piv);jb.rotation.x=Math.PI/2;const jm=mk(new THREE.TorusGeometry(1.33,.03,10,72),inox,L(480,512),piv);jm.rotation.x=Math.PI/2;mk(cyl(.84,.84,.09,56),inox,L(480,594),piv);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4+.39;barre(V(.83*Math.cos(a),.5,.83*Math.sin(a)),V(1.83*Math.cos(a),2,1.83*Math.sin(a)),.03,inox,piv)}
+  const sec=mk(new THREE.CylinderGeometry(.5,.5,.2,40,1,false,-Math.PI/2,Math.PI),fonce,L(480,612,-.42),piv);sec.rotation.x=Math.PI/2;const nd=18;for(let i=0;i<=nd;i++){const a=Math.PI+i/nd*Math.PI,d=mk(new THREE.BoxGeometry(.05,.05,.2),fonce,L(480+52*Math.cos(a),612-52*Math.sin(a),-.42),piv,false);d.rotation.z=a}
+  const mr=organe('MR',cyl(.3,.3,.36,32),L(480,616,.02),piv,0x2f5f86);for(let i=0;i<16;i++){const a=i/16*6.283,f=mk(boite(.02,.3,.06,.004),peint,L(480,616,.02).add(V(Math.cos(a)*.315,0,Math.sin(a)*.315)),piv,false);f.rotation.y=-a+Math.PI/2}
+  const rotor=new THREE.Group();rotor.position.copy(L(480,560));piv.add(rotor);mk(cyl(.07,.07,.8,18),inox,V(0,.12,0),rotor);mk(cyl(.13,.1,.12,24),inox,V(0,.5,0),rotor);for(let i=0;i<3;i++){const g=new THREE.Group();g.rotation.y=i*Math.PI*2/3;rotor.add(g);const l=mk(boite(.74,.22,.045,.02),inox,V(.41,.05,0),g);l.rotation.x=.6;const l2=mk(boite(.9,.16,.04,.02),inox,V(.48,.38,0),g);l2.rotation.x=.75}
+  const plan=new THREE.Plane(V(0,-1,0),0),tP=matA.map,mD=new THREE.MeshLambertMaterial({map:tP,clippingPlanes:[plan]}),mI=new THREE.MeshLambertMaterial({clippingPlanes:[plan],side:THREE.BackSide,emissiveIntensity:.45});st.ren.localClippingEnabled=true;
+  const gC=cyl(1.77,.79,1.48,72),c1=mk(gC,mI,L(480,515),piv,false),c2=mk(gC,mD,L(480,515),piv,false);
+  for(const z of [-1,1]){mk(boite(.95,1.7,.18),peint,V(0,.86,z*.98));mk(boite(1.3,.08,.5),fonce,V(0,.04,z*.98));const p=mk(cyl(.22,.22,.26,32),fonce,P(G.px,G.py,z*.98));p.rotation.x=Math.PI/2}
+  const axe=mk(cyl(.09,.09,2.4,20),inox,P(G.px,G.py));axe.rotation.x=Math.PI/2;const mp=moteur('MP',.28,.6,P(G.px,G.py,1.45));etiq('MP',P(G.px,706,1.8),'MP');etiq('MR',P(392,655,1.1),'MR');etiq('Malaxeur N',P(300,480,1.7));
+  // Fins de course à levier
+  const lev={};for(const [k,x,y,zz,c] of [['S0',408,626,-.72,808],['S1',650,716,0,808]]){mk(boite(.2,.3,.18),noir,P(x,y,zz));barre(P(x,c,zz),P(x,y+10,zz),.04,fonce);const g=new THREE.Group();g.position.copy(P(x,y-10,zz+.12));scene.add(g);mk(boite(.05,.24,.03,.01),inox,V(0,.1,0),g);mk(cyl(.055,.055,.06,18),M(0xc8161a),V(0,.22,0),g).rotation.x=Math.PI/2;lev[k]=g;leds[k]=voyant(P(x,y+6,zz+.11),0xffb300,.035);etiq(k,P(x-(k==='S0'?46:32),y+(k==='S0'?12:44),zz+.3),k)}
+  // Bac
+  for(const z of [-.7,.7])mk(new THREE.BoxGeometry(1.9,.72,.03),verre,P(790,772,z),scene,false);for(const x of [695,885])mk(boite(.05,.74,1.42,.01),inox,P(x,771));mk(boite(1.9,.04,1.42,.01),inox,P(790,806));const mB=M(0xd59a2e,{map:tP,roughness:.95}),bac=mk(new THREE.BoxGeometry(1.84,1,1.34),mB);etiq('Produit fini',P(850,842,1));
+  // Écoulements
+  const NG=150,pt=new THREE.IcosahedronGeometry(.032,0),jets={};for(const [k,m] of [['VA',matA],['VB',matB],['VC',poudre(0x9a8d6a)],['J',mB]]){const o=new THREE.InstancedMesh(pt,m,NG);o.frustumCulled=false;o.visible=false;scene.add(o);jets[k]={o,al:Array.from({length:NG},()=>[Math.random(),(Math.random()+Math.random()-1)*.13,(Math.random()+Math.random()-1)*.13])}}
+  const mat=new THREE.Matrix4();let tps=0;const jet=(k,actif,f,e=1)=>{const {o,al}=jets[k];o.visible=actif;if(!actif)return;al.forEach((r,i)=>{const u=(r[0]+tps*1.5)%1,p=f(u);mat.makeTranslation(p.x+r[1]*(1+u*.5),p.y,p.z+r[2]*e*(1+u*.5));o.setMatrixAt(i,mat)});o.instanceMatrix.needsUpdate=true};
+  const vert=new THREE.Color(0x22c04a),E={};let theme=null;
+  return {scene,st,maj(S,dt){
+    tps+=dt;Object.assign(E,S);E.MP=S.MPp||S.MPm;const n=sombre();if(n!==theme){theme=n;const f=n?0x1b1f20:0xcfd2ce;scene.background=new THREE.Color(f);scene.fog=new THREE.Fog(f,20,46);dalle.material.color.set(n?0x4a4f50:0xc2c2ba);scene.environmentIntensity=n?.4:.6}
+    for(const k in org){const o=org[k],a=!!E[k];if(o.userData.a!==a){o.userData.a=a;o.material.color.copy(a?vert:o.userData.base);o.material.emissive.set(a?0x0b5a20:0)}}for(const k in leds)leds[k].allumer(E[k]);
+    for(const k in lev)lev[k].rotation.z+=((E[k]?-.6:0)-lev[k].rotation.z)*Math.min(1,dt*12);
+    const pos=(o,h0,h)=>{o.visible=h>.002;o.scale.y=Math.max(h,.001);o.position.copy(P(260,yF));o.position.y+=h0+h/2},a=H*Math.min(1,pro.sA),b=H*Math.min(1,pro.sB);pos(pA,0,a);pos(pB,a,b);
+    const w=Math.min(1,pro.w);aig.rotation.z=-(w<.5?w*200:100+(w-.5)*230)*Math.PI/180;
+    if(S.MT){tamb.forEach(g=>g.rotation.z+=dt*2.3);tBande.offset.x+=dt*.45/1.107}
+    let i=0;for(const x of pro.q)if(x<345&&i<9){br[i].visible=true;br[i].rotation.z=0;br[i++].position.copy(P(G.bord+26+x,286))}for(const c of pro.chute)if(i<9){br[i].visible=true;br[i].rotation.z=Math.max(0,c.y-300)/160;br[i++].position.copy(P(566,c.y))}while(i<9)br[i++].visible=false;
+    const vib=S.MR?Math.sin(tps*70)*.004:0;piv.position.x=X(G.px)+vib;piv.rotation.z=-pro.t*G.amax*Math.PI/180;rotor.rotation.y=pro.rotor*1.6;
+    plan.constant=Y(pro.h??600);const plein=pro.vol>.003;c1.visible=c2.visible=plein;if(plein){const t=teinte().map(x=>x/255);mD.color.setRGB(...t,THREE.SRGBColorSpace);mI.color.copy(mD.color);mI.emissive.copy(mD.color);mB.color.copy(mD.color)}
+    bac.visible=pro.bac>.01;bac.scale.y=.6*Math.max(pro.bac,.01);bac.position.copy(P(790,804));bac.position.y+=.3*pro.bac;
+    const chute=(x,y0,y1)=>u=>P(x,y0+(y1-y0)*u*u),niv=yF-100*(a+b);jet('VA',!!S.VA,chute(145,204,niv));jet('VB',!!S.VB,chute(335,204,niv));jet('VC',!!S.VC&&pro.w>0,chute(360,333,Math.min(550,pro.h??550)));const lp=lip(pro.t);jet('J',pro.verse,u=>P(lp[0]+4+28*u,lp[1]+(800-lp[1])*u*u),3);
+    st.rendre(E,dt)}};
+}

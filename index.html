@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Supervision doseur malaxeur</title>
+<meta name="claude:search" content="Projet de master sur un système automatisé de malaxeur doseur : page de garde, cahier des charges, animation 2D et 3D sonore du procédé, armoire et raccordement de l'automate, GRAFCET animé, rapport à lire ou télécharger, projet TIA Portal et page de test pratique. Supervision de type SCADA, en simulation ou reliée à un API par une passerelle locale en lecture seule.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d4d4cf,#1d1f1f);--pan:light-dark(#ecece8,#292c2c);--ink:light-dark(#1b1e1f,#eceeea);--mut:light-dark(#50565a,#a9b0ae);--lig:light-dark(#a3a6a2,#4a4f4e);
+--on:light-dark(#1f9d3a,#3ecb5c);--onf:light-dark(#8fe39f,#1f6d33);--or:#f39200;--al:light-dark(#c4161c,#ff6b66);--cuv:light-dark(#c2c5c3,#565c5b);--cuv2:light-dark(#a4a8a6,#3e4443);--A:#d59a2e;--B:#3f7fb0;--K:#b5482f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0;font-weight:700;line-height:1.1}h2{font-size:19px}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--lig);background:var(--pan);border-radius:3px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input,textarea{border:1px solid var(--lig);background:var(--bg);border-radius:3px;min-height:44px;padding:6px 10px;width:100%}
+.lampe{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--cuv2);border:2px solid var(--lig);flex:none}
+.lampe.on{background:var(--on);border-color:var(--on)}.lampe.nul{background:none;border-style:dashed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+body:not([data-page=accueil]) #p-accueil,body:not([data-page=cahier]) #p-cahier,body:not([data-page=animation]) #p-animation,body:not([data-page=rapport]) #p-rapport,body:not([data-page=test]) #p-test{display:none}
+#p-accueil{--b:#0b2f82;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);min-height:100vh;background:#fff;color:#14203d}
+.garde{padding:clamp(16px,3vh,48px) clamp(18px,4vw,64px);display:flex;flex-direction:column;gap:clamp(10px,1.8vh,24px);justify-content:center}
+.garde img{width:min(170px,20vh);max-width:55%}.garde .mas{font-size:18px;font-weight:600;color:var(--b);margin:0}
+.garde h1{font-size:clamp(34px,min(4vw,6.2vh),54px);line-height:1.04;color:var(--b);text-wrap:balance}
+.garde dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 18px;margin:0;font-size:17px}.garde dt{color:#4d5875}.garde dd{margin:0;font-weight:600}
+.menu{display:grid;gap:8px;max-width:560px}.menu button{display:flex;gap:14px;align-items:center;text-align:left;min-height:48px;font-size:18px;background:#fff;color:#14203d;border:2px solid var(--b)}.menu button:hover{background:#e9eefb}.menu .prim{background:var(--b);color:#fff}.menu .prim:hover{background:#123da4}.menu svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#info,.info{margin:0;font-weight:600;min-height:1.4em}
+.visuel{background:#cfd2ce url(documents/couverture.jpg) 45% center/cover}
+.visuel{position:sticky;top:0;height:100vh;overflow:hidden}.visuel canvas{display:block;position:absolute;inset:0;opacity:0;transition:opacity .6s}.visuel.pret canvas{opacity:1}
+@media(max-width:860px){#p-accueil{grid-template-columns:minmax(0,1fr)}.visuel{position:relative;height:72vw;order:-1}}
+#coffre{border:0;border-radius:4px;padding:22px;width:min(420px,calc(100vw - 32px));background:var(--pan);color:var(--ink)}#coffre::backdrop{background:#0b1430b0}#coffre form{display:grid;gap:8px}#coffre p{margin:0}#coffre form div{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}#mdpErr{color:var(--al);font-weight:600;min-height:1.4em}#mdpOk{background:#0b2f82;color:#fff;border-color:#0b2f82}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px max(16px,2vw);background:#0b2f82;color:#fff}.bar h1{font-size:25px;margin-right:auto}.bar button,#tete .ret{background:transparent;color:inherit;border-color:currentColor}
+.doc{max-width:1100px;margin:auto;padding:clamp(18px,3vw,40px) max(16px,3vw)}.doc h2{font-size:24px;margin:30px 0 8px}.doc p,.doc li{max-width:70ch}.doc>div:first-child h2{margin-top:0}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 40px}.deux img{width:100%;background:#fff;padding:10px;border-radius:3px}
+.doc table{border-collapse:collapse;width:100%}.doc th,.doc td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--lig);vertical-align:top}.defile{overflow-x:auto}
+</style>
+<div id="p-accueil"><div class="garde"><img src="documents/logo.png" alt="Université Ibn Tofaïl" width="480" height="300" style="height:auto">
+<p class="mas">Master : Électronique des systèmes embarqués</p>
+<h1>Système automatisé d’un malaxeur doseur</h1>
+<dl><dt>Réalisé par</dt><dd>Mme AMAL Souad<br>Mlle ATIK Fatima Ezzahra</dd><dt>Encadré par</dt><dd>Dr. ELHOUSSEIN ELOUARDI</dd><dt>Année universitaire</dt><dd>2026-2027</dd></dl>
+<div class="menu"><button id="menu1"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3"/></svg>Cahier des charges</button>
+<button id="menu2" class="prim"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Animation 2D et 3D</button>
+<button id="menu3"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Télécharger le rapport de projet</button>
+<button id="menu4"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Télécharger le projet TIA Portal</button>
+<button id="menu5"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM10 9l5 3-5 3z"/></svg>Test pratique sur automate réel</button></div>
+<p id="info" role="status"></p></div><div class="visuel" id="garde3d" role="img" aria-label="Animation 3D du malaxeur doseur en fonctionnement"></div></div>
+<dialog id="coffre"><form method="dialog" id="fMdp"><h2>Téléchargement protégé</h2><p id="mdpTxt">Entrez le mot de passe pour accéder au rapport et au projet TIA Portal.</p><label for="mdp">Mot de passe</label><input id="mdp" type="password" autocomplete="off"><p id="mdpErr" role="alert"></p><div><button type="button" id="mdpNon">Annuler</button><button id="mdpOk">Déverrouiller</button></div></form></dialog>
+
+<div id="p-cahier"><div class="bar"><button class="ret">Accueil</button><h1>Cahier des charges</h1><button class="va-anim">Voir l’animation</button></div><div class="doc">
+<div class="deux"><div><h2>Le système</h2><p>Un malaxeur N reçoit des produits A et B, dosés auparavant par une bascule C, et des briquettes solubles amenées une par une par un tapis T. L’automatisme réalise un mélange de ces trois produits.</p>
+<h2>Conditions initiales</h2><p>La bascule est vide et le malaxeur est en position haute.</p></div><img src="documents/schema.png" alt="Schéma symbolique du doseur malaxeur" width="1033" height="730" style="height:auto" loading="lazy"></div>
+<h2>Déroulement du cycle</h2><p>L’appui sur « Départ cycle » (Dcy) lance en même temps le pesage et l’amenage des briquettes.</p>
+<ol><li>Pesage : dosage du produit A jusqu’au capteur a, puis du produit B jusqu’au capteur b, puis vidange de la bascule dans le malaxeur jusqu’au capteur z.</li><li>Amenage : le tapis apporte deux briquettes, comptées par le capteur d.</li><li>Malaxage : le malaxeur tourne pendant le temps t1.</li><li>Vidange : il pivote vers le bas en continuant de tourner, puis reste en position basse pendant le temps t2.</li><li>Retour : la rotation cesse et le malaxeur remonte en position haute.</li></ol>
+<h2>Entrées et sorties</h2><div class="deux"><div class="defile"><table><thead><tr><th>Entrée</th><th>Adresse</th><th>Rôle</th></tr></thead><tbody id="tE"></tbody></table></div><div class="defile"><table><thead><tr><th>Sortie</th><th>Adresse</th><th>Rôle</th></tr></thead><tbody id="tS"></tbody></table></div></div>
+<p style="color:var(--mut)">D’après l’exercice GRAFCET « Doseur-malaxeur automatique », BTS ATI, lycée Guillaume Apollinaire. Réglages du programme : t1 = 5 s, t2 = 8 s.</p></div></div>
+
+<style>#pagesR{display:grid;gap:18px;justify-items:center}#pagesR img{width:100%;max-width:850px;height:auto;background:#fff;box-shadow:0 2px 10px #0003}</style>
+<div id="p-rapport"><div class="bar"><button class="ret">Accueil</button><h1>Rapport de projet</h1><button id="dlR">Télécharger (.docx)</button></div><div class="doc"><p class="info" id="infoR" role="status"></p><button id="ouvrirR">Saisir le mot de passe pour lire le rapport</button><div id="pagesR"></div></div></div>
+
+<style>#video{width:100%;max-height:70vh;background:#101314;border-radius:3px;display:block}.vide{display:grid;place-items:center;text-align:center;min-height:260px;padding:24px;border:2px dashed var(--lig);border-radius:3px;background:var(--pan)}.vide p{margin:0 auto 14px}.doc td.vu{color:var(--on);font-weight:700}</style>
+<div id="p-test"><div class="bar"><button class="ret">Accueil</button><h1>Test pratique sur automate réel</h1><button id="enLigne">Suivre l’API en direct</button></div><div class="doc">
+<video id="video" controls playsinline hidden></video><div class="vide" id="sansV"><div><p><b>La vidéo de l’essai n’est pas encore ajoutée.</b></p><p>Vous pouvez en ouvrir une depuis cet appareil pour la présenter maintenant.</p><button id="choisirV">Choisir une vidéo</button><input type="file" id="fV" accept="video/*" hidden></div></div>
+<h2>Essais prévus</h2><p id="suivi">Chaque essai est coché quand l’étape correspondante est observée sur l’API connecté.</p><div class="defile"><table><thead><tr><th>N°</th><th>Action</th><th>Résultat attendu</th><th>API réel</th></tr></thead><tbody id="tT"></tbody></table></div></div></div>
+<script>{const P=['accueil','cahier','animation','rapport','test'],h=location.hash.slice(1);document.body.dataset.page=P.includes(h)?h:'accueil'}</script>
+
+<div id="p-animation">
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:10px max(16px,2vw);background:#3f5668;color:#fff}
+header.ligne{background:var(--or);color:#1b1400}header.perdu{background:#a3141a;color:#fff}
+header h1{font-size:25px;margin-right:auto}
+#etat{font-weight:600;max-width:44ch}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px;background:transparent;border-color:currentColor;color:inherit}
+.seg button:first-child{border-radius:3px 0 0 3px}.seg button:last-child{border-radius:0 3px 3px 0}
+.seg button[aria-pressed=true]{background:#fff;color:#1b1e1f;border-color:#fff}
+</style>
+<header id="tete"><button class="ret">Accueil</button><h1>Malaxeur doseur</h1><span id="etat" role="status">Données simulées</span>
+<div class="seg" role="group" aria-label="Source des données"><button id="srcSim" aria-pressed="true">Simulation</button><button id="srcApi" aria-pressed="false">API en ligne</button></div>
+<div class="seg" role="group" aria-label="Affichage"><button id="oPro" aria-pressed="true">Procédé</button><button id="oCab" aria-pressed="false">Raccordement API</button></div>
+<div class="seg" role="group" aria-label="Vue"><button id="v2" aria-pressed="true">2D</button><button id="v3" aria-pressed="false">3D</button></div><div class="son"><button id="bSon" aria-pressed="false">Son coupé</button><input type="range" id="vol" min="0" max="100" value="50" aria-label="Volume"></div></header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:12px;padding:12px max(16px,2vw);max-width:1700px;margin:auto}
+section{background:var(--pan);border-radius:3px;padding:12px}
+.son{display:flex;gap:8px;align-items:center}.son button{background:transparent;color:inherit;border-color:currentColor;min-width:104px}.son input{width:84px;min-height:32px;padding:0;accent-color:#fff}
+.vues3{position:absolute;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;z-index:2}.vues3 button{min-height:36px;padding:0 10px;font-size:14px;opacity:.93}
+.large{grid-column:1/-1}.col{display:grid;gap:12px;align-content:start}
+@media(max-width:940px){main{grid-template-columns:minmax(0,1fr)}}
+#vue{position:relative;padding:0;overflow:hidden;align-self:start}
+#vue svg{display:block;width:100%}#syn text{font:600 21px Barlow,"Segoe UI",sans-serif;fill:var(--ink)}#syn .pt{font-size:18px;font-weight:500;fill:var(--mut)}
+#syn .c{fill:var(--cuv);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}#syn .n{fill:none;stroke:var(--ink);stroke-width:2.5}
+#syn .act{fill:var(--cuv2);stroke:var(--ink);stroke-width:2.5}#syn .act.on{fill:var(--on)}
+#syn .flux{fill:none;stroke-width:15;stroke-dasharray:9 5;opacity:0}#syn .flux.on{opacity:1}
+#cab{display:none;overflow-x:auto}#cab svg{min-width:740px}#cab text{font:600 16.5px Barlow,"Segoe UI",sans-serif;fill:var(--ink)}#cab .pt{font-size:15px;font-weight:500;fill:var(--mut)}#cab .bn,#cab .no{text-anchor:middle;font-size:14px;fill:#fff}#cab .no{font-size:12.5px;font-weight:500}#cab .al{fill:var(--al)}
+#cab .lpt{fill:light-dark(#b3141a,#ff6b66)}#cab .mmt{fill:light-dark(#1c57ab,#79aef5)}#cab .fil{fill:none;stroke-width:3;stroke:var(--mut)}#cab .lp{stroke:light-dark(#c4161c,#ff6b66)}#cab .mm{stroke:light-dark(#2467c9,#79aef5)}#cab .pe{stroke:#3f9a3f}#cab .ph{stroke:light-dark(#7a4a26,#c98d5c)}#cab .ne{stroke:light-dark(#4f9bd6,#9fd0f5);stroke-dasharray:9 4}#cab .pht{fill:light-dark(#7a4a26,#c98d5c)}#cab .net{fill:light-dark(#2f7fbd,#9fd0f5)}#cab circle.lp{fill:light-dark(#c4161c,#ff6b66)}#cab circle.mm{fill:light-dark(#2467c9,#79aef5)}
+#cab .sig.on{stroke:var(--on);stroke-width:6}#cab .n{fill:none;stroke:var(--ink);stroke-width:2.5}#cab .n.on{stroke:var(--on);stroke-width:5}#cab .app.on{fill:var(--on);stroke:var(--ink);stroke-width:2.5}#cab .c{fill:var(--cuv);stroke:var(--ink);stroke-width:2.5}#cab .cpu{fill:light-dark(#dcdedb,#3a4040);stroke:var(--ink);stroke-width:2.5}#cab .bor{fill:#4d565b}#cab .led{fill:var(--cuv2);stroke:var(--ink);stroke-width:1.5}#cab .led.on{fill:var(--on)}
+.v3{position:relative;overflow:hidden;aspect-ratio:1000/820;display:none;touch-action:none}.v3 canvas{display:block}.v3 p{position:absolute;inset:0;margin:0;display:grid;place-items:center;text-align:center;padding:24px}
+.eti{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-weight:600;font-size:14px;padding:1px 7px;border-radius:3px;background:var(--pan);border:1px solid var(--lig);pointer-events:none;white-space:nowrap}.eti.on{background:var(--on);color:#fff;border-color:var(--on)}
+.perdu-vue #vue svg,.perdu-vue #vue canvas,.perdu-vue #graf,.perdu-vue #es,.perdu-vue #gr{filter:grayscale(1) opacity(.5)}
+#cmd{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end;padding:12px;border-top:1px solid var(--lig)}
+#cmd label{font-size:14px;max-width:76px;color:var(--mut)}#cmd label input[type=number]{width:76px;display:block;color:var(--ink)}#cmd label.ck{max-width:none;display:flex;gap:8px;align-items:center;min-height:44px;font-size:16px;color:var(--ink)}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--on)}
+#bMan[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#1b1400}#manuel{padding:12px;border-top:1px solid var(--lig)}#manuel p{margin:10px 0;min-height:1.45em}#manuel .seg button[aria-pressed=true]{background:var(--ink);color:var(--pan);border-color:var(--ink)}#manuel .seg{flex-wrap:wrap}#tempos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;margin-bottom:12px}#tempos div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px}#tempos span{font-variant-numeric:tabular-nums}#tempos div>i{flex:1 0 100%;height:10px;border-radius:5px;background:var(--cuv2);overflow:hidden}#tempos i i{display:block;height:100%;width:0;background:var(--or)}#tempos .fini i i{background:var(--on)}
+#touches{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}#touches button{display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:center;text-align:left;padding:7px 10px;line-height:1.2}#touches small{grid-column:2;font-size:14px;font-weight:500;color:var(--mut)}#touches button.on{border-color:var(--on);box-shadow:inset 0 0 0 2px var(--on)}
+.entrees #syn :is(#gz,#ga,#gb,#gd,#gS0,#gS1){stroke:var(--or);stroke-width:5}.entrees #cab .led[id^=cl]{stroke-width:1.5}.entrees #syn svg,.entrees #cab svg{cursor:default}.vise{cursor:pointer!important}.entrees #es .ent{cursor:pointer;outline:2px solid var(--or);outline-offset:-2px;padding-inline:8px;border-radius:3px}
+#dcy{background:var(--on);border-color:var(--on);color:#fff;min-width:0}:root[data-theme=dark] #dcy{color:#08210e}
+[hidden]{display:none!important}
+</style>
+<main id="corps"><div class="col">
+<section id="vue"><div id="syn"></div><div id="cab" class="cab"></div><div id="c3d" class="v3"><p>Chargement de la vue 3D…</p></div><div id="v3d" class="v3"><p>Chargement de la vue 3D…</p></div>
+<div id="cmd"><button id="bMan" aria-pressed="false">Mode manuel</button><button id="dcy">Départ cycle</button><button id="init">Initialiser</button><label class="ck" id="lRep"><input type="checkbox" id="rep" checked>Cycles répétés</label>
+<label>t1 (s)<input type="number" id="t1" min="1" max="120" value="5"></label><label>t2 (s)<input type="number" id="t2" min="1" max="120" value="8"></label><label>Vitesse ×<input type="number" id="vit" min="0.25" max="4" step="0.25" value="1"></label></div>
+<div id="manuel" hidden><div class="seg" role="group" aria-label="Type de simulation manuelle"><button id="mCap" aria-pressed="true">Entrées : Dcy, a, b, z, d, S0, S1</button><button id="mSor" aria-pressed="false">Sorties : vannes et moteurs</button></div><p id="aide" role="status"></p><div id="tempos"><div id="tp1"><b>t1 malaxage</b><span></span><i><i></i></i></div><div id="tp2"><b>t2 vidange</b><span></span><i><i></i></i></div></div><div id="touches"></div></div>
+<div id="cmdCab" hidden style="padding:12px;border-top:1px solid var(--lig)">Raccordement proposé d’après les adresses de votre projet, à valider par une personne habilitée avant câblage. L’alimentation de cette CPU est en 230 V AC (bornes L1 et N) : danger électrique, travail hors tension obligatoire. Sorties relais : 2 A maximum par contact, donc contacteurs pour les moteurs. Prévoir un fusible par commun et une diode sur chaque bobine. Sur l’automate 3D, le voyant RUN s’allume quand les données sont reçues : il ne remplace pas celui de la CPU.</div>
+<div id="cmdApi" hidden style="padding:12px;border-top:1px solid var(--lig)">Lecture seule : aucune commande n'est envoyée à l'API. Entre deux capteurs, les niveaux, l'angle du malaxeur et la position des briquettes sont estimés.</div>
+</section>
+<section><h2>Entrées et sorties</h2><div class="es" id="es"></div></section>
+<section><h2>Grandeurs et cohérence</h2><div class="es" id="gr"></div><ul id="diag"></ul></section>
+</div>
+
+<style>
+#graf{display:block;width:100%;max-height:900px}#graf text{font:600 19px Consolas,"Courier New",monospace;fill:var(--ink)}
+#graf .l{fill:none;stroke:var(--ink);stroke-width:2}#graf rect{fill:var(--pan);stroke:var(--ink);stroke-width:2;transition:fill .15s}
+#graf .et.on rect{fill:var(--on)}#graf .et.on text{fill:#fff;font-weight:700}#graf .et.fug rect{fill:var(--or);stroke-dasharray:5 3}
+#graf .et.on .halo{animation:bat 1.2s infinite}#graf .halo{fill:none;stroke:none}#graf .et.on .halo{fill:none;stroke:var(--on);stroke-width:4}@keyframes bat{50%{stroke-opacity:.15}}
+#graf .ac.on rect{fill:var(--onf)}#graf .tr line{stroke:var(--ink);stroke-width:3}#graf .tr.val line{stroke:var(--or);stroke-width:6}#graf .tr.val text{fill:light-dark(#a35400,#ffb347)}#graf .tr.vrai text{fill:var(--on)}
+#graf .jau{fill:var(--or);stroke:none}#graf circle{fill:var(--or)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mut);margin:6px 0 0}.leg i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+</style>
+<section><h2>GRAFCET 2</h2><p id="act" style="margin:4px 0 6px"></p><svg id="graf" viewBox="72 62 690 950" role="img" aria-label="GRAFCET numéro 2 animé"></svg>
+<p class="leg"><span><i style="background:var(--on)"></i>étape active</span><span><i style="background:var(--or)"></i>transition validée</span><span><i style="border:2px dashed var(--ink);background:var(--or)"></i>étape fugitive (un cycle API)</span></p></section>
+
+<style>
+.es{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:2px 18px;margin-top:8px}.es div{display:flex;gap:9px;align-items:center;padding:5px 0;border-bottom:1px solid var(--lig)}.es b{min-width:40px}.es small{margin-left:auto;font-size:14px;color:var(--mut)}
+#chr{display:block;width:100%;height:330px;margin-top:8px}
+#diag{margin:8px 0 0;padding:0;list-style:none}#diag .ko{color:var(--al);font-weight:600}
+</style>
+<section class="large"><h2>Chronogramme des 40 dernières secondes</h2><canvas id="chr" role="img" aria-label="Chronogramme des entrées et sorties"></canvas></section>
+
+<style>
+.lien{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;max-width:560px}.lien label,.coll{font-size:14px;color:var(--mut)}.lien input{color:var(--ink)}
+.adr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 18px;margin:12px 0}.adr label{display:grid;grid-template-columns:64px 1fr 62px;gap:8px;align-items:center;font-weight:600}.adr output{font-weight:500;font-size:14px;overflow-wrap:anywhere}.adr .ko{color:var(--al)}
+summary{cursor:pointer;font-size:19px;font-weight:700;min-height:44px;display:flex;align-items:center}summary::before{content:"▸";margin-right:8px}details[open]>summary::before{content:"▾"}
+textarea{min-height:90px;color:var(--ink);font-family:Consolas,monospace;font-size:15px}
+</style>
+<section class="large"><details id="conf"><summary>Liaison avec l'API (TIA Portal)</summary>
+<p id="sansp">Cette page n'est pas reliée à une passerelle : elle fonctionne en simulation. Pour lire votre API, lancez <b>DEMARRER.bat</b> du dossier Supervision_Malaxeur sur le PC connecté à l'API, puis ouvrez <b>http://localhost:8088</b>.</p>
+<div id="avecp" hidden><p id="synchro" role="status"></p><p><button id="resync">Resynchroniser avec TIA Portal</button> <span id="choix"></span></p><div class="lien"><label>Adresse IP de l'API<input id="ip" placeholder="192.168.0.1" autocomplete="off"></label><label>Rack<input id="rack" type="number" min="0" max="7"></label><label>Slot<input id="slot" type="number" min="0" max="31"></label></div>
+<p style="margin-bottom:0">Slot 1 pour S7-1200 et S7-1500, slot 2 pour S7-300. Laissez une adresse vide si la variable n'existe pas dans votre projet.</p>
+<div class="adr" id="adr"></div>
+<label class="coll" for="tab">Secours, si la lecture automatique du projet est impossible : collez ici les lignes de la table de variables TIA.</label><textarea id="tab" spellcheck="false"></textarea>
+<p><button id="lire">Reprendre les adresses collées</button> <button id="sauve">Enregistrer et connecter</button> <span id="retour" role="status"></span></p></div>
+</details></section>
+</main></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="./app.js"></script>
+<script type="module" src="./pages.js"></script>
+<script type="module" src="./garde3d.js"></script>
+</body></html>
